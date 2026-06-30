@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Account Balance</string>
+	<string>Accounts Payable Voucher</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -49,10 +49,10 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Account Balance needs access to your camera to capture receipt images or transaction documents.</string>
+	<string>Accounts Payable Voucher needs access to your camera to capture voucher images or supporting documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Account Balance needs access to your photo library to upload receipt images or transaction documents.</string>
+	<string>Accounts Payable Voucher needs access to your photo library to upload voucher images or supporting documents.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Account Balance needs microphone access when using the camera.</string>
+	<string>Accounts Payable Voucher needs microphone access when using the camera.</string>
 </dict>
 </plist>

@@ -62,8 +62,8 @@ const OnboardingPage: React.FC = () => {
                                 >
                                     <WelcomeIcon color="var(--ion-color-primary)" size={40} />
                                 </div>
-                                 <h1 className="step-title">Welcome to Account Balance</h1>
-                                <p className="step-subtitle">Keep track of your personal and business transactions, deposits, withdrawals, and account balances.</p>
+                                 <h1 className="step-title">Welcome to Accounts Payable Voucher</h1>
+                                <p className="step-subtitle">Create and manage accounts payable vouchers with credits, debits, and payment tracking.</p>
                             </div>
 
                             {/* Step Content */}
@@ -72,11 +72,11 @@ const OnboardingPage: React.FC = () => {
                                     <div className="welcome-features">
                                         <div className="feature-item">
                                             <IonIcon icon={checkmarkCircle} color="success" />
-                                            <span>Track personal and business deposits, withdrawals, and transactions</span>
+                                            <span>Record payable vouchers with credits, debits, and payment details</span>
                                         </div>
                                         <div className="feature-item">
                                             <IonIcon icon={checkmarkCircle} color="success" />
-                                            <span>Reconcile accounts and maintain a running account balance</span>
+                                            <span>Multiple voucher templates for mobile and tablet layouts</span>
                                         </div>
                                         <div className="feature-item">
                                             <IonIcon icon={checkmarkCircle} color="success" />

@@ -17,7 +17,7 @@ import {
   key,
 } from "ionicons/icons";
 // import { APP_NAME, DATA } from "../../templates.js";
-const APP_NAME = "Account Balance";
+const APP_NAME = "Accounts Payable Voucher";
 
 import { useInvoice } from "../../../contexts/InvoiceContext";
 import { exportHTMLAsPDF } from "../../../services/exportAsPdf.js";
@@ -101,7 +101,7 @@ const Menu: React.FC<{
 
         await Printer.print({
           content: htmlContent,
-          name: selectedFile || "Account Balance",
+          name: selectedFile || "Accounts Payable Voucher",
           orientation: "portrait",
         });
 
@@ -116,7 +116,7 @@ const Menu: React.FC<{
     } else {
       // Use web-based print for iOS (even in hybrid mode) and desktop
       const content = AppGeneral.getCurrentHTMLContent();
-      const printWindow = window.open("", "Print Account Balance");
+      const printWindow = window.open("", "Print Accounts Payable Voucher");
       if (printWindow) {
         printWindow.document.write(content);
         printWindow.document.close(); // Finish loading
@@ -149,7 +149,7 @@ const Menu: React.FC<{
         return;
       }
 
-      const pdfFilename = filename || selectedFile || "Account Balance";
+      const pdfFilename = filename || selectedFile || "Accounts Payable Voucher";
 
       // Check if we're on a mobile device
       if (isPlatform("hybrid") || isPlatform("mobile")) {
@@ -185,7 +185,7 @@ const Menu: React.FC<{
                 // Share the file
                 await Share.share({
                   title: `${pdfFilename}.pdf`,
-                  text: "Account Balance PDF generated successfully",
+                  text: "Accounts Payable Voucher PDF generated successfully",
                   url: tempFile.uri,
                   dialogTitle: "Share PDF",
                 });
@@ -264,7 +264,7 @@ const Menu: React.FC<{
         return;
       }
 
-      const csvFilename = filename || selectedFile || "Account Balance";
+      const csvFilename = filename || selectedFile || "Accounts Payable Voucher";
 
       // Parse and clean the CSV content
       const cleanedCSV = parseSocialCalcCSV(csvContent);
@@ -296,7 +296,7 @@ const Menu: React.FC<{
                 // Share the file
                 await Share.share({
                   title: `${csvFilename}.csv`,
-                  text: "Account Balance data exported as CSV",
+                  text: "Accounts Payable Voucher data exported as CSV",
                   url: tempFile.uri,
                   dialogTitle: "Share CSV",
                 });
@@ -595,120 +595,158 @@ const Menu: React.FC<{
     setShowAlert8(true);
   };
 
-  const sendEmail = async () => {
-    if (isPlatform("hybrid")) {
+  const sanitizeEmailFilename = (name: string) =>
+    name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100) ||
+    "accounts_payable_voucher";
+
+  const filePathFromUri = (uri: string) => {
+    if (uri.startsWith("file://")) {
+      return decodeURIComponent(uri.replace("file://", ""));
+    }
+    return uri;
+  };
+
+  const blobToBase64 = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        resolve(result.split(",")[1]);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
+  const scheduleTempFileCleanup = (path: string) => {
+    setTimeout(async () => {
       try {
-        const content = AppGeneral.getCurrentHTMLContent();
-        const invoiceIdentifier = invoiceId || selectedFile || "Account Balance";
+        await Filesystem.deleteFile({
+          path,
+          directory: Directory.Cache,
+        });
+      } catch {
+        // Ignore cleanup errors
+      }
+    }, 60000);
+  };
 
-        // For iOS, try using Share API with PDF as it's more reliable
-        if (isPlatform("ios")) {
-          try {
-            // Generate PDF for sharing via email on iOS
-            setToastMessage("Preparing account balance for email...");
-            setShowToast1(true);
+  const shareVoucherPdfByEmail = async (
+    htmlContent: string,
+    invoiceIdentifier: string,
+    subject: string,
+    bodyText: string
+  ) => {
+    const pdfBlob = await exportHTMLAsPDF(htmlContent, {
+      filename: invoiceIdentifier,
+      format: "a4",
+      orientation: "portrait",
+      margin: 10,
+      quality: 2,
+      returnBlob: true,
+    });
 
-            const htmlContent = AppGeneral.getCurrentHTMLContent();
-            const pdfBlob = await exportHTMLAsPDF(htmlContent, {
-              filename: invoiceIdentifier,
-              format: "a4",
-              orientation: "portrait",
-              margin: 10,
-              quality: 2,
-              returnBlob: true,
-            });
+    if (!pdfBlob) {
+      throw new Error("Failed to generate PDF for email");
+    }
 
-            if (pdfBlob) {
-              // Convert blob to base64
-              const reader = new FileReader();
-              reader.onloadend = async () => {
-                const base64Data = reader.result as string;
-                const base64 = base64Data.split(",")[1];
+    const base64 = await blobToBase64(pdfBlob as Blob);
+    const filename = `${invoiceIdentifier}.pdf`;
+    const tempFile = await Filesystem.writeFile({
+      path: filename,
+      data: base64,
+      directory: Directory.Cache,
+    });
 
-                try {
-                  // Save to Cache directory (works on both iOS and Android)
-                  const tempFile = await Filesystem.writeFile({
-                    path: `${invoiceIdentifier}.pdf`,
-                    data: base64,
-                    directory: Directory.Cache,
-                  });
+    await Share.share({
+      title: subject,
+      text: bodyText,
+      files: [tempFile.uri],
+      dialogTitle: "Share via Email",
+    });
 
-                  // Share the file - iOS will show email option in share sheet
-                  await Share.share({
-                    title: `${invoiceIdentifier}.pdf`,
-                    text: `Please find the attached account balance with ID: ${invoiceIdentifier}`,
-                    url: tempFile.uri,
-                    dialogTitle: "Share Account Balance via Email",
-                  });
+    scheduleTempFileCleanup(filename);
+  };
 
-                  // Clean up after sharing
-                  setTimeout(async () => {
-                    try {
-                      await Filesystem.deleteFile({
-                        path: `${invoiceIdentifier}.pdf`,
-                        directory: Directory.Cache,
-                      });
-                    } catch (e) {
-                      // Ignore cleanup errors
-                    }
-                  }, 60000);
-                } catch (shareError) {
-                  console.error("Error sharing PDF:", shareError);
-                  setToastMessage("Failed to share account balance. Please try again.");
-                  setShowToast1(true);
-                }
-              };
-              reader.readAsDataURL(pdfBlob as Blob);
-            }
-          } catch (pdfError) {
-            console.error("Error generating PDF for iOS:", pdfError);
-            setToastMessage("Failed to prepare cash receipt for email.");
-            setShowToast1(true);
-          }
-        } else {
-          // Android: Use EmailComposer with HTML attachment
-          const filename = `${invoiceIdentifier}.html`;
+  const sendEmail = async () => {
+    if (!isPlatform("hybrid")) {
+      alert("This Functionality works on Android/iOS devices");
+      return;
+    }
 
-          // Use Cache directory for cross-platform compatibility
-          const tempFile = await Filesystem.writeFile({
-            path: filename,
-            data: content,
-            directory: Directory.Cache,
-            encoding: Encoding.UTF8,
-          });
+    try {
+      const content = AppGeneral.getCurrentHTMLContent();
+      if (!content || content.trim() === "") {
+        setToastMessage("No content available to email");
+        setShowToast1(true);
+        return;
+      }
 
-          // For Android, convert file URI to absolute path
-          const filePath = tempFile.uri.replace('file://', '');
+      const invoiceIdentifier = sanitizeEmailFilename(
+        invoiceId || selectedFile || "accounts_payable_voucher"
+      );
+      const subject = "Here is your Accounts Payable Voucher";
+      const bodyText = `Please find the attached accounts payable voucher with ID: ${invoiceIdentifier}`;
 
+      // Let the action sheet finish dismissing before presenting native modals
+      await new Promise((resolve) => setTimeout(resolve, 350));
+
+      setToastMessage("Opening email composer...");
+      setShowToast1(true);
+
+      if (isPlatform("ios")) {
+        const { hasAccount } = await EmailComposer.hasAccount();
+
+        if (hasAccount) {
           await EmailComposer.open({
             to: [],
             cc: [],
             bcc: [],
-            body: `Please find the attached account balance with ID: ${invoiceIdentifier}`,
-            attachments: [{ type: "absolute", path: filePath, name: filename }],
-            subject: "Here is your Cash Receipt",
+            subject,
+            body: content,
             isHtml: true,
           });
-
-          // Clean up the temp file after a delay
-          setTimeout(async () => {
-            try {
-              await Filesystem.deleteFile({
-                path: filename,
-                directory: Directory.Cache,
-              });
-            } catch (e) {
-              // Ignore cleanup errors
-            }
-          }, 60000);
+          return;
         }
-      } catch (error) {
-        console.error("Error sending email:", error);
-        setToastMessage("Failed to open email. Please try again.");
-        setShowToast1(true);
+
+        // Devices without Apple Mail configured (e.g. Gmail-only) fall back to share sheet
+        await shareVoucherPdfByEmail(
+          content,
+          invoiceIdentifier,
+          subject,
+          bodyText
+        );
+        return;
       }
-    } else {
-      alert("This Functionality works on Android/iOS devices");
+
+      const filename = `${invoiceIdentifier}.html`;
+      const tempFile = await Filesystem.writeFile({
+        path: filename,
+        data: content,
+        directory: Directory.Cache,
+        encoding: Encoding.UTF8,
+      });
+
+      await EmailComposer.open({
+        to: [],
+        cc: [],
+        bcc: [],
+        body: bodyText,
+        subject,
+        isHtml: false,
+        attachments: [
+          {
+            type: "absolute",
+            path: filePathFromUri(tempFile.uri),
+            name: filename,
+          },
+        ],
+      });
+
+      scheduleTempFileCleanup(filename);
+    } catch (error) {
+      console.error("Error sending email:", error);
+      setToastMessage("Failed to open email. Please try again.");
+      setShowToast1(true);
     }
   };
 
@@ -756,8 +794,8 @@ const Menu: React.FC<{
         text: "Email",
         icon: mail,
         handler: () => {
-          sendEmail();
-          // Error handled
+          props.setM(false);
+          void sendEmail();
         },
       },
       {

@@ -4,7 +4,7 @@ import html
 import os
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
-html_path = os.path.join(script_dir, 'templates/account balance/www/templates/tab-home.html')
+html_path = os.path.join(script_dir, 'templates/accounts payable voucher/www/templates/tab-home.html')
 
 if not os.path.exists(html_path):
     print(f"Error: HTML file not found at {html_path}")
@@ -50,9 +50,11 @@ tablet_template = {
     "mainSheet": "sheet1",
     "msc": json_tab,
     "footers": [
-        {"name": "Sample", "index": 1, "isActive": True},
-        {"name": "Account Balance", "index": 2, "isActive": True},
-        {"name": "Help", "index": 3, "isActive": True}
+        {"name": "Voucher 1", "index": 1, "isActive": True},
+        {"name": "Voucher 2", "index": 2, "isActive": True},
+        {"name": "Voucher 3", "index": 3, "isActive": True},
+        {"name": "Voucher 4", "index": 4, "isActive": True},
+        {"name": "Credits/Debits", "index": 5, "isActive": True}
     ],
     "appMapping": {}
 }
@@ -61,10 +63,12 @@ mobile_template = {
     "mainSheet": "sheet1",
     "msc": json_mob,
     "footers": [
-        {"name": "ACCOUNT 1", "index": 1, "isActive": True},
-        {"name": "ACCOUNT 2", "index": 2, "isActive": True},
-        {"name": "ACCOUNT 3", "index": 3, "isActive": True},
-        {"name": "ACCOUNT 4", "index": 4, "isActive": True}
+        {"name": "Voucher 1", "index": 1, "isActive": True},
+        {"name": "Voucher 2", "index": 2, "isActive": True},
+        {"name": "Voucher 3", "index": 3, "isActive": True},
+        {"name": "References", "index": 4, "isActive": True},
+        {"name": "Debits", "index": 5, "isActive": True},
+        {"name": "Credits", "index": 6, "isActive": True}
     ],
     "appMapping": {}
 }

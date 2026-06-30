@@ -1,6 +1,6 @@
 {
-  "short_name": "Account Balance",
-  "name": "Account Balance",
+  "short_name": "Payable Voucher",
+  "name": "Accounts Payable Voucher",
   "icons": [
     {
       "src": "favicon.png",
@@ -41,6 +41,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#4f46e5",
-  "background_color": "#4f46e5"
+  "theme_color": "#7c3aed",
+  "background_color": "#7c3aed"
 }
